@@ -1,0 +1,31 @@
+name: Build and Deploy (Eleventy → GitHub Pages)
+on:
+  push:
+    branches: [ "main" ]
+permissions:
+  contents: write
+
+jobs:
+  build_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build Eleventy for GitHub Pages
+        # Replace REPO_NAME with the new repository name when you "Use this template"
+        run: npm run build:ghpages
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
